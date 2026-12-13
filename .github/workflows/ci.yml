@@ -104,10 +104,30 @@ jobs:
       - name: Build doc-gen4 output
         working-directory: docbuild
         env:
+          LEAN_NUM_THREADS: "2"
           MATHLIB_NO_CACHE_ON_UPDATE: "1"
           DISABLE_EQUATIONS: "1"
-          DOCGEN_SRC: github
-        run: lake build PalomarTemplate:docs
+          DOCGEN_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          lake build WellsTheorem6
+          lake exe doc-gen4 bibPrepass --none
+          # Generate API pages for this project without building Mathlib's documentation.
+          python3 - <<'PY'
+          import os
+          import subprocess
+          import tomllib
+
+          with open("../lakefile.toml", "rb") as lakefile:
+              libraries = tomllib.load(lakefile)["lean_lib"]
+          roots = next(library["roots"] for library in libraries if library["name"] == "WellsTheorem6")
+          source = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/blob/{os.environ['DOCGEN_REVISION']}"
+          doc_gen = ["lake", "exe", "doc-gen4"]
+          database = "api-docs.db"
+          for module in roots:
+              path = module.replace(".", "/") + ".lean"
+              subprocess.run([*doc_gen, "single", module, database, f"{source}/{path}"], check=True)
+          subprocess.run([*doc_gen, "fromDb", f".lake/build/{database}"], check=True)
+          PY
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: api-documentation

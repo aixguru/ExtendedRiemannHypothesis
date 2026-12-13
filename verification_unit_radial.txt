@@ -1,0 +1,18 @@
+Essential manuscript, Theorem 6, equations (33a)–(33b) and statement 6
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Mathlib revision c44e0c8ee63ca166450922a373c7409c5d26b00b
+SHA-256 8d65b36b82dc1e1ecc50580ef0eb8bd06cc98175b5e0e392fb8c97491212894b  Theorem6_UnitRadialCriterion.lean
+
+Command: lake build +Theorem6_UnitRadialCriterion:olean
+Build completed successfully.
+
+Command: lake env lean -DwarningAsError=true Theorem6_UnitRadialCriterion.lean
+Exit status 0
+
+'Wells.UnitRadialCriterion.reflection_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.UnitRadialCriterion.reflected_unit_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.UnitRadialCriterion.paired_rates_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.UnitRadialCriterion.individual_unit_rate_iff_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.UnitRadialCriterion.all_positive_unit_rates_zero_iff_RH' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

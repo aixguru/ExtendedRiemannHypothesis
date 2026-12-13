@@ -1,6 +1,6 @@
-name = "PalomarTemplate"
-version = "0.1.0"
-defaultTargets = ["PalomarTemplate", "Challenge", "Solution"]
+name = "WellsTheorem6"
+version = "1.0.0"
+defaultTargets = ["WellsTheorem6", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -8,7 +8,46 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.35.0-rc2"
 
 [[lean_lib]]
-name = "PalomarTemplate"
+name = "WellsTheorem6"
+roots = [
+  "Theorem6_CompletedReadout",
+  "Theorem6_Current",
+  "Theorem6_D4_ActualZeta",
+  "Theorem6_EveryCrossing",
+  "Theorem6_FiveD4_ActualZeta",
+  "Theorem6_FiveD4_NumberFields",
+  "Theorem6_ForwardRateCheck",
+  "Theorem6_ContributionOrdering",
+  "Theorem6_PascalHeadContributions",
+  "Theorem6_CompletionAndOrdering",
+  "Theorem6_FixedCompletion",
+  "Theorem6_CurrentCertificate",
+  "Theorem6_LocalOutwardOrdering",
+  "Theorem6_AppellContribution",
+  "Theorem6_IntegratedFiveD4",
+  "Theorem6_ThetaSpectrum",
+  "Theorem6_ThetaKernel",
+  "Theorem6_ThetaResidualCriterion",
+  "Theorem6_FullFlowerTransfer",
+  "Theorem6_FullFlowerTheta",
+  "Theorem6_DedekindGerms",
+  "Theorem6_FullView",
+  "Theorem6_HasseTail",
+  "Theorem6_HeightShift",
+  "Theorem6_InitialState",
+  "Theorem6_Meridian",
+  "Theorem6_MeridianCrossing",
+  "Theorem6_OrientedSweep",
+  "Theorem6_PhaseHalfTurn",
+  "Theorem6_Product",
+  "Theorem6_RadialReturn",
+  "Theorem6_Reflection",
+  "Theorem6_Spacetime",
+  "Theorem6_SphericalObserver",
+  "Theorem6_UnitRadialCriterion",
+  "Theorem6_XiHadamard",
+  "Theorem6_XiReflection"
+]
 
 [[lean_lib]]
 name = "Challenge"
@@ -17,4 +56,3 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
-

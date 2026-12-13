@@ -1,125 +1,134 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-# formalization.yaml v0.4. Replace every TEMPLATE value before submitting.
-# Replace a placeholder list with [] only when its adjacent comment permits it;
-# lists described as required must remain nonempty.
 version: "v0.4"
 
 project:
-  name: "TEMPLATE: name of the formalization"
+  name: "Contributions and the Riemann Hypothesis (Theorem 6)"
   description: >-
-    TEMPLATE: concise public account of the mathematical content and principal
-    results of the formalization
-  # Required nonempty list of name strings or mappings with a nonempty name.
+    This Lean development formalizes contribution criteria for the Riemann
+    Hypothesis and its number-field analogue. Five overlapping D4 sections
+    reconstruct the signed-root readings whose radial rates characterize
+    critical-line confinement. For the heat trace of the centered Riemann xi
+    zero divisor, strict ordering of two integrated energies for every nonzero
+    real polynomial is equivalent to the Riemann Hypothesis under the stated
+    divisor hypotheses.
   authors:
-    - "TEMPLATE: formalizer name"
-  # Required root licence. Keep this in sync with the Apache-2.0 LICENSE file.
+    - "Royce Nathan Wells"
   license: "Apache-2.0"
-  # Required nonempty list of name strings or mappings with a nonempty name.
-  # For a thin wrapper, name people responsible for this submitted wrapper;
-  # submission authorization separately covers the underlying formalization.
   responsible_maintainers:
-    - "TEMPLATE: person responsible for this formalization"
-
-# Omit repository for an ordinary project: Palomar treats this submitted
-# repository as the substantive proof development. If this repository is only
-# a thin Comparator wrapper, uncomment and pin the actual formalization in this
-# exact shape:
-# repository:
-#   substantive_formalization:
-#     id: "TEMPLATE: owner/repository or https://github.com/owner/repository"
-#     revision: "TEMPLATE: full 40-character lowercase commit SHA"
+    - "Royce Nathan Wells"
 
 classification:
-  # Use 1–2 official arXiv identifiers such as math.LO and 1–8 five-character
-  # MSC 2020 identifiers such as 03B35.
-  arxiv: ["TEMPLATE: official arXiv identifier such as math.LO"]
-  msc2020: ["TEMPLATE: five-character MSC 2020 identifier such as 03B35"]
+  arxiv: ["math.NT"]
+  msc2020: ["11M06", "11M26", "11R42"]
 
 sources:
-  # Sources must be nonempty. Every source needs a title and relationship; the
-  # relationship must be exactly formalizes, adapts, independently-proves,
-  # background, or other.
-  # Choose one result origin:
-  # - For a theorem first presented by this formalization, set one source to
-  #   type: original-proof and relationship: other. All additional source
-  #   relationships must be background or other.
-  # - Otherwise, omit type: original-proof and give at least one source a
-  #   formalizes, adapts, or independently-proves relationship. A new proof of
-  #   a known published result is source-based and uses independently-proves.
-  # Type, authors, contributors, id, location, note, license, and
-  # author_endorsement are optional; remove them when genuinely inapplicable.
-  # Authors are bibliographic authors. Contributors record other source roles,
-  # with one name and free-form role such as editor or problem-proposer.
-  # Type is a concise free-text
-  # description such as article, paper, book, formalization, web post, folklore,
-  # conversation, or other. The exact value original-proof is reserved for the
-  # result-origin declaration described above.
-  # Original-result example:
-  # - title: "TEMPLATE: describe the result first presented here"
-  #   type: original-proof
-  #   relationship: other
-  - title: "TEMPLATE: title of the mathematical source"
+  - title: "Contributions and the Riemann Hypothesis"
     authors:
-      - "TEMPLATE: source author"
-    contributors:
-      - name: "TEMPLATE: source contributor"
-        role: "TEMPLATE: contributor role, for example editor or problem-proposer"
-    id: "TEMPLATE: stable identifier or versioned URL"
-    type: "TEMPLATE: concise source kind, for example article, book, or formalization"
-    location: "TEMPLATE: stable URL or bibliographic location, if available"
-    relationship: "TEMPLATE: formalizes, adapts, independently-proves, background, or other"
-    note: "TEMPLATE: explain relationship or author_endorsement: other; otherwise remove"
-    license: "TEMPLATE: source license or unknown"
-    author_endorsement: "TEMPLATE: participated, endorsed, no-response, not-contacted, declined, n/a, or other"
+      - "Royce Nathan Wells"
+    type: "manuscript"
+    location: "December 13, 2026 revision, Section 6, Theorem 6"
+    relationship: "formalizes"
+    note: >-
+      The project formalizes the ordinary and number-field criteria in the
+      manuscript. The project README describes the companion results for the
+      full theta integral and overlapping Flower sections.
 
-related_formalizations:
-  # Remove this field or use [] when none are known.
-  - id: "TEMPLATE: stable URL or identifier for earlier formalization"
-    relationship: "TEMPLATE: builds-on, adapts, independent, supersedes, or other"
-    note: "TEMPLATE: explain the relationship"
+related_formalizations: []
 
 status:
   scope: >-
-    TEMPLATE: state exactly what is and is not formalized, including any weaker
-    theorem, changed hypotheses, or omitted material.
-  # Count the proof development, excluding Challenge.lean's deliberate sorry.
-  # Replace each count with an unquoted nonnegative integer, for example 0.
-  sorry_count: "TEMPLATE: unquoted nonnegative integer"
-  sorry_in_definitions: "TEMPLATE: unquoted nonnegative integer"
-  axioms: ["TEMPLATE: declaration names, or replace this list with []"]
-  # status.main_results is optional. Add it only when a short curated
-  # project-level list is useful; it need not mirror Comparator declarations.
+    The development proves the current, reflection-sum, and radial-rate
+    criteria for the Riemann Hypothesis, as well as the five-section rate and
+    reflection-window criteria for Dedekind zeta functions. The companion theta
+    development proves the spectral formula and the all-residual strict-order
+    equivalence with critical-line confinement. The classical Hadamard product,
+    inverse-square summability, and infinitude of the upper zero divisor enter
+    as explicit hypotheses where used. The full Flower majority criterion also
+    takes nonnegativity of the xi theta density as a hypothesis.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
 
 automation:
   methods:
-    - method: "TEMPLATE: manual, copilot, agent, autonomous, or other"
-      models: ["TEMPLATE: model names, or replace this list with []"]
-      framework: "TEMPLATE: framework name, or n/a"
-      tool_setup: "TEMPLATE: exact detail, such as AI-assisted, editors, tactics, agents, or other tools used"
+    - method: "agent"
+      models: ["OpenAI ChatGPT (versions unrecorded)"]
+      framework: "ChatGPT"
+      tool_setup: >-
+        AI-assisted Lean formalization with Mathlib. Lake builds and Lean
+        axiom reports were used to check declarations.
       cost:
-        wall_time: "TEMPLATE: approximate elapsed effort"
-        spend_usd: "TEMPLATE: amount, subscription-based, or not tracked"
-        hardware: "TEMPLATE: local machine, API-only, or other"
-      prompting_notes: "TEMPLATE: representative prompting notes, or n/a"
-  spend_usd: "TEMPLATE: total amount, subscription-based, or not tracked"
-  notes: "TEMPLATE: describe the overall human and automation workflow"
+        wall_time: "Untracked"
+        spend_usd: "Untracked"
+        hardware: "Lean verification reports identify x86_64 Linux"
+      prompting_notes: >-
+        Retain the five D4 sections, the actual centered xi zero divisor,
+        and the full theta integral. Keep contribution magnitudes nonnegative
+        and track orientation in the signed inputs.
+  spend_usd: "Untracked"
+  notes: >-
+    Royce Nathan Wells supplied the manuscript and construction and directed
+    the formalization. ChatGPT assisted with Lean code and verification.
 
 fidelity:
-  divergences: "TEMPLATE: all known divergences from the cited source, or none known"
+  divergences: >-
+    The ordinary finite-window reflection declaration exposed here uses unit
+    weights. The number-field statements use a function satisfying the
+    analytic-continuation specification for the field's ideal-norm series.
+    The companion residual criteria use the centered xi zero-divisor heat trace.
+    Their divisor hypotheses and, for the full Flower ratio, the theta sign
+    hypothesis are explicit in the Lean statements.
 
 review:
-  status: "TEMPLATE: honest review status, for example self-assessed"
-  reviewers:
-    - "TEMPLATE: reviewer name, or none"
-  notes: "TEMPLATE: describe statement audits and mathematical review performed"
+  status: "agent-reviewed"
+  reviewers: ["OpenAI ChatGPT"]
+  notes: >-
+    The archived Lean 4.19.0 run reports a successful Lake build of 37 modules
+    and axiom checks for 400 declarations. The agent compared the listed
+    statements to the source and the attached report. Review to date consists
+    of those machine checks and the agent's statement audit.
 
 alignment:
-  namespace: "TEMPLATE: project namespace"
+  namespace: "Wells"
   statements:
-    - source: "TEMPLATE: source theorem or section"
-      lean: "TEMPLATE: fully qualified Lean declaration"
-      module: "TEMPLATE: Lean module containing the declaration"
-      status: "TEMPLATE: proved, partial, adapted, or other honest description"
-      note: "TEMPLATE: explain the correspondence and any qualifications"
+    - source: "Theorem 6, ordinary form, positive contribution current"
+      lean: "Wells.XiHadamard.xi_RH_iff_positive_current"
+      module: "Theorem6_XiHadamard"
+      status: "proved"
+      note: >-
+        The equivalence uses ClassicalXiProduct, the unpaired Hadamard product
+        with inverse-square summability, as an explicit input.
+    - source: "Theorem 6, ordinary form, vanishing reflection sum"
+      lean: "Wells.XiReflection.xi_reflection_iff_RH"
+      module: "Theorem6_XiReflection"
+      status: "proved"
+      note: "This statement uses unit weights on the finite set of reflection representatives."
+    - source: "Theorem 6, ordinary form, vanishing unit radial contribution rate"
+      lean: "Wells.UnitRadialCriterion.all_positive_unit_rates_zero_iff_RH"
+      module: "Theorem6_UnitRadialCriterion"
+      status: "proved"
+      note: "This tests the rate at every positive-height zero of the centered xi function."
+    - source: "Theorem 6, number-field form, equality of the two radial rates"
+      lean: "Wells.FiveD4NumberFields.field_criterion_iff_extendedRH"
+      module: "Theorem6_FiveD4_NumberFields"
+      status: "proved"
+      note: "Both rates are taken along the same path for every strip zero of the specified continuation."
+    - source: "Theorem 6, number-field form, vanishing reflection sum on closed windows"
+      lean: "Wells.FiveD4NumberFields.field_windows_iff_extendedRH"
+      module: "Theorem6_FiveD4_NumberFields"
+      status: "proved"
+      note: "The closed windows include the zero-height case and all positive choices of weights."
+    - source: "Companion development, strict ordering after full theta integration"
+      lean: "Wells.ThetaResidualCriterion.all_residual_strict_order_iff_RH"
+      module: "Theorem6_ThetaResidualCriterion"
+      status: "proved"
+      note: "Both directions are proved with divisor summability and infinitude as inputs."
+    - source: "Companion development, strict majority of the full Flower contribution"
+      lean: "Wells.FullFlowerTheta.xi_all_fullFlower_majority_iff_RH"
+      module: "Theorem6_FullFlowerTheta"
+      status: "proved"
+      note: "This also assumes nonnegativity of the xi theta density on the positive half-line."
 
-acknowledgements: "TEMPLATE: libraries, tools, and people to credit"
+acknowledgements: >-
+  Thanks to the Lean and Mathlib contributors. ChatGPT assisted with the
+  formalization and preparation of the verification materials.

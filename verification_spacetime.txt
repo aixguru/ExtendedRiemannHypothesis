@@ -1,0 +1,43 @@
+Time and speed at positive-height zeta zeros
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Mathlib revision c44e0c8ee63ca166450922a373c7409c5d26b00b
+SHA-256 c0ce931e22aad3387d91108b015dd8e46829c375b0cad2f01571c5857106cf35  Theorem6_Spacetime.lean
+
+Command: lake build +Theorem6_Spacetime:olean
+Build completed successfully.
+
+Command: lake env lean -DwarningAsError=true Theorem6_Spacetime.lean
+Exit status 0
+25 dependency reports follow.
+
+'Wells.Spacetime.sweep_speed_at_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.unit_sweep_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.timed_crossing_at_every_upper_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.vertical_time_motion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.regular_radial_rest_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.radial_input_height_is_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.height_radial_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.height_radial_rate_iff_reflection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.upper_confinement_iff_RH' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.height_radial_rest_at_every_upper_zero_iff_RH' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Wells.Spacetime.confinement_from_height_timed_crossings_iff_RH' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Wells.Spacetime.equal_height_speed_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.speeds_agree_iff_centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.equal_height_speeds_at_every_upper_zero_iff_RH' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Wells.Spacetime.motion_at_every_positive_zeta_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.horizontal_offset_from_speeds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.four_views_both_directions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.speed_for_any_input_direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.same_distance_clock_radial_vertical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.unit_radial_contrast_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.mirror_exchanges_energies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.mirror_carries_each_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.mirrored_radial_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.mirror_signed_radial_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wells.Spacetime.symmetry_speed_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
