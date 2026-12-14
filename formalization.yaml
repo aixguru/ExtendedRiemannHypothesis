@@ -2,49 +2,62 @@
 version: "v0.4"
 
 project:
-  name: "Contributions and the Riemann Hypothesis (Theorem 6)"
+  name: "Integrated Polynomial Energies and Quantitative Detection of Off-Critical-Line Zeros"
   description: >-
-    This Lean development formalizes contribution criteria for the Riemann
-    Hypothesis and its number-field analogue. Five overlapping D4 sections
-    reconstruct the signed-root readings whose radial rates characterize
-    critical-line confinement. For the heat trace of the centered Riemann xi
-    zero divisor, strict ordering of two integrated energies for every nonzero
-    real polynomial is equivalent to the Riemann Hypothesis under the stated
-    divisor hypotheses.
-  authors:
-    - "Royce Nathan Wells"
+    This focused development represents a shifted reciprocal-zero Hankel form
+    as the difference of two reflected Appell energies integrated against the
+    actual centered xi zero-divisor heat trace. It proves an RH equivalence
+    with explicit divisor assumptions and develops a quantitative polynomial
+    separation bound for a hypothetical off-line zero. No unconditional RH
+    proof is claimed.
+  authors: ["Royce Nathan Wells"]
   license: "Apache-2.0"
-  responsible_maintainers:
-    - "Royce Nathan Wells"
+  responsible_maintainers: ["Royce Nathan Wells"]
 
 classification:
-  arxiv: ["math.NT"]
-  msc2020: ["11M06", "11M26", "11R42"]
+  arxiv: ["math.NT", "math.CA"]
+  msc2020: ["11M06", "11M26", "30D20", "44A60"]
 
 sources:
   - title: "Contributions and the Riemann Hypothesis"
-    authors:
-      - "Royce Nathan Wells"
+    authors: ["Royce Nathan Wells"]
     type: "manuscript"
-    location: "December 13, 2026 revision, Section 6, Theorem 6"
+    location: "December 13, 2026 revision; all-residual theta criterion"
     relationship: "formalizes"
-    note: >-
-      The project formalizes the ordinary and number-field criteria in the
-      manuscript. The project README describes the companion results for the
-      full theta integral and overlapping Flower sections.
+    note: "The focused companion note POLYNOMIAL_ENERGY_NOTE.md gives the precise integrated representation and quantitative extension."
+  - title: "The Hurwitz-type theorem for the regular Coulomb wave function via Hankel determinants"
+    authors: ["Árpád Baricz", "František Štampach"]
+    type: "article"
+    id: "doi:10.1016/j.laa.2018.03.012"
+    location: "Linear Algebra and its Applications 548 (2018), 259–272, Theorem 10"
+    relationship: "background"
+    note: "Exposition of classical Grommer–Chebotarev criteria for reciprocal-zero Hankel forms."
+  - title: "Aspects of the screw function corresponding to the Riemann zeta-function"
+    authors: ["Masatoshi Suzuki"]
+    type: "article"
+    id: "doi:10.1112/jlms.12785"
+    relationship: "background"
+    note: "Related moment criteria for RH, especially Theorem 1.8."
+  - title: "On a positivity property of the Riemann ξ-function"
+    authors: ["Jeffrey C. Lagarias"]
+    type: "article"
+    id: "doi:10.4064/aa-89-3-217-234"
+    location: "Acta Arithmetica 89 (1999), 217–234"
+    relationship: "background"
+    note: "The current in the wider manuscript is a squared-norm reformulation of the classical positivity criterion, Eq. (1.5), credited there to Hinkkanen."
 
 related_formalizations: []
 
 status:
   scope: >-
-    The development proves the current, reflection-sum, and radial-rate
-    criteria for the Riemann Hypothesis, as well as the five-section rate and
-    reflection-window criteria for Dedekind zeta functions. The companion theta
-    development proves the spectral formula and the all-residual strict-order
-    equivalence with critical-line confinement. The classical Hadamard product,
-    inverse-square summability, and infinitude of the upper zero divisor enter
-    as explicit hypotheses where used. The full Flower majority criterion also
-    takes nonnegativity of the xi theta density as a hypothesis.
+    The selected statements concern only the ordinary xi integrated polynomial
+    energies. Classical inverse-square summability is an explicit hypothesis
+    in both. Infinitude of the upper divisor enters the strict-order
+    equivalence. The quantitative bound uses a single target multiplicity
+    and the full squared inverse-rate mass. The companion note proves sharper
+    pair-specific bounds, an explicit degree bound, and a normalized matrix
+    consequence in prose; those stronger statements are not separately
+    formalized. Current and number-field rate criteria are not selected.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -52,83 +65,50 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["OpenAI ChatGPT (versions unrecorded)"]
+      models: ["OpenAI ChatGPT (versions unrecorded)", "GPT-6.2"]
       framework: "ChatGPT"
-      tool_setup: >-
-        AI-assisted Lean formalization with Mathlib. Lake builds and Lean
-        axiom reports were used to check declarations.
+      tool_setup: "AI-assisted Lean development with Mathlib, Lake and Comparator."
       cost:
         wall_time: "Untracked"
         spend_usd: "Untracked"
-        hardware: "Lean verification reports identify x86_64 Linux"
-      prompting_notes: >-
-        Retain the five D4 sections, the actual centered xi zero divisor,
-        and the full theta integral. Keep contribution magnitudes nonnegative
-        and track orientation in the signed inputs.
+        hardware: "Earlier verification used GitHub Actions Linux runners; new source prepared through GitHub."
+      prompting_notes: "Retain the actual xi divisor and full Appell integrals; isolate the integrated result and quantify the existing polynomial separator."
   spend_usd: "Untracked"
-  notes: >-
-    Royce Nathan Wells supplied the manuscript and construction and directed
-    the formalization. ChatGPT assisted with Lean code and verification.
+  notes: "Royce Nathan Wells directed the work and supplied the manuscript. ChatGPT assisted with Lean source, mathematical exposition and repository preparation."
 
 fidelity:
   divergences: >-
-    The ordinary finite-window reflection declaration exposed here uses unit
-    weights. The number-field statements use a function satisfying the
-    analytic-continuation specification for the field's ideal-norm series.
-    The companion residual criteria use the centered xi zero-divisor heat trace.
-    Their divisor hypotheses and, for the full Flower ratio, the theta sign
-    hypothesis are explicit in the Lean statements.
+    The new quantitative declaration is weaker than the companion note's
+    pair-specific estimate and does not formalize its degree or normalized
+    eigenvalue bound. No assertion is made that integrated energies are
+    separately nonnegative without a nonnegative theta density. The
+    equivalence is not an unconditional proof of RH. The other manuscript
+    criteria remain in the broader development but are outside the selected
+    statements.
 
 review:
   status: "agent-reviewed"
   reviewers: ["OpenAI ChatGPT"]
   notes: >-
-    The archived Lean 4.19.0 run reports a successful Lake build of 37 modules
-    and axiom checks for 400 declarations. The agent compared the listed
-    statements to the source and the attached report. Review to date consists
-    of those machine checks and the agent's statement audit.
+    The earlier commit 0183f3c5094ec16a61408fc92cec7a14d99ca053 passed
+    GitHub CI, including the existing qualitative criterion. The new
+    quantitative declaration and the narrowed Comparator surface require a
+    fresh Lean build and Comparator check. No new kernel verification,
+    independent human review, or exhaustive originality audit is asserted
+    by this metadata.
 
 alignment:
-  namespace: "Wells"
+  namespace: "Wells.Submission"
   statements:
-    - source: "Theorem 6, ordinary form, positive contribution current"
-      lean: "Wells.XiHadamard.xi_RH_iff_positive_current"
-      module: "Theorem6_XiHadamard"
+    - source: "POLYNOMIAL_ENERGY_NOTE.md, Sections 1–2"
+      lean: "Wells.Submission.all_residual_strict_order_iff_RH"
+      module: "Solution"
       status: "proved"
-      note: >-
-        The equivalence uses ClassicalXiProduct, the unpaired Hadamard product
-        with inverse-square summability, as an explicit input.
-    - source: "Theorem 6, ordinary form, vanishing reflection sum"
-      lean: "Wells.XiReflection.xi_reflection_iff_RH"
-      module: "Theorem6_XiReflection"
-      status: "proved"
-      note: "This statement uses unit weights on the finite set of reflection representatives."
-    - source: "Theorem 6, ordinary form, vanishing unit radial contribution rate"
-      lean: "Wells.UnitRadialCriterion.all_positive_unit_rates_zero_iff_RH"
-      module: "Theorem6_UnitRadialCriterion"
-      status: "proved"
-      note: "This tests the rate at every positive-height zero of the centered xi function."
-    - source: "Theorem 6, number-field form, equality of the two radial rates"
-      lean: "Wells.FiveD4NumberFields.field_criterion_iff_extendedRH"
-      module: "Theorem6_FiveD4_NumberFields"
-      status: "proved"
-      note: "Both rates are taken along the same path for every strip zero of the specified continuation."
-    - source: "Theorem 6, number-field form, vanishing reflection sum on closed windows"
-      lean: "Wells.FiveD4NumberFields.field_windows_iff_extendedRH"
-      module: "Theorem6_FiveD4_NumberFields"
-      status: "proved"
-      note: "The closed windows include the zero-height case and all positive choices of weights."
-    - source: "Companion development, strict ordering after full theta integration"
-      lean: "Wells.ThetaResidualCriterion.all_residual_strict_order_iff_RH"
-      module: "Theorem6_ThetaResidualCriterion"
-      status: "proved"
-      note: "Both directions are proved with divisor summability and infinitude as inputs."
-    - source: "Companion development, strict majority of the full Flower contribution"
-      lean: "Wells.FullFlowerTheta.xi_all_fullFlower_majority_iff_RH"
-      module: "Theorem6_FullFlowerTheta"
-      status: "proved"
-      note: "This also assumes nonnegativity of the xi theta density on the positive half-line."
+      note: "Existing integrated-energy equivalence with the explicit summability and infinitude assumptions."
+    - source: "POLYNOMIAL_ENERGY_NOTE.md, Section 3, conservative total-mass bound"
+      lean: "Wells.Submission.off_line_zero_quantitative_reversal"
+      module: "Solution"
+      status: "other"
+      note: "New proof source provided; fresh kernel and Comparator checks required. The claim is the single-target, total-mass variant, not the stronger degree or pair-specific bound."
 
-acknowledgements: >-
-  Thanks to the Lean and Mathlib contributors. ChatGPT assisted with the
-  formalization and preparation of the verification materials.
+acknowledgements: "Thanks to Lean and Mathlib contributors. ChatGPT assisted with formalization and research-note preparation."

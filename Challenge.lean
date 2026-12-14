@@ -4,20 +4,15 @@ public import Mathlib
 
 @[expose] public section
 
-/-!
-# Contribution criteria for critical-line confinement
+/-! # Integrated polynomial-energy criterion for the Riemann Hypothesis
 
-The ordinary statements concern Mathlib's `RiemannHypothesis`. They use the
-completed xi function centered at one half. The first formalizes the positive
-current criterion of Theorem 6 assuming the classical xi Hadamard product.
-The second uses the actual xi zero-divisor heat trace and concerns every
-nonzero polynomial with real coefficients. Its summability and infinitude
-inputs are stated explicitly. The number-field statement uses a continuation
-of the ideal-norm Dirichlet series and takes both rates along the same path.
--/
+The centered xi zero divisor defines a heat trace and two Appell energies.
+The first theorem characterizes RH by strict positivity of their difference.
+The second gives an explicit quantitative obstruction from any off-line zero.
+Neither theorem asserts RH unconditionally. -/
 
 open Complex MeasureTheory Polynomial Set
-open scoped BigOperators Nat NumberField
+open scoped BigOperators Nat
 
 noncomputable section
 namespace Wells.Submission
@@ -31,17 +26,6 @@ abbrev Zero := {q : ℂ // centeredXi q = 0}
 abbrev Upper := {q : Zero // 0 < q.1.im}
 
 def multiplicity (q : Zero) : ℕ := analyticOrderNatAt centeredXi q.1
-
-def genusOne (w : ℂ) : ℂ := (1 - w) * exp w
-
-/-- The unpaired Hadamard product before any hypothesis on zero locations. -/
-def ClassicalXiProduct : Prop :=
-  (Summable (fun p : Zero => (multiplicity p : ℝ) / ‖p.1‖^2)) ∧
-  ∃ b : ℂ, ∀ z : ℂ, HasProd (fun p : Zero => genusOne (z / p.1) ^ multiplicity p)
-    (centeredXi z / (centeredXi 0 * exp (b*z)))
-
-def current (F : ℂ → ℂ) (q : ℂ) : ℝ :=
-  normSq (F q + deriv F q) - normSq (F q - deriv F q)
 
 abbrev Axis := Fin 5
 
@@ -88,56 +72,24 @@ def integratedEnergies {N : ℕ} (Θ : ℝ → ℝ) (c : Fin N → ℝ) : ℝ ×
 def xiResidualEnergies (p : ℝ[X]) : ℝ × ℝ :=
   integratedEnergies xiTheta (fun i : Fin (p.natDegree+1) => p.coeff i)
 
-abbrev Space := EuclideanSpace ℝ (Fin 3)
-
-def vec (a b c : ℝ) : Space := (EuclideanSpace.equiv (Fin 3) ℝ).symm ![a,b,c]
-
-def chart (w : ℂ) : Space :=
-  vec ((normSq w-1)/(1+normSq w)) (2*w.im/(1+normSq w)) (2*w.re/(1+normSq w))
-
-def stateOf (f g : ℂ) : Space :=
-  if g=0 ∧ f≠0 then vec 1 0 0 else chart (f/g)
-
-def center (s : ℂ) : ℂ := s - 1/2
-
-def direction (p : ℂ) : ℂ := if p = 0 then I else p / (‖p‖ : ℂ)
-
-def coordinates (Z : ℂ → ℂ) (u : ℂ) : Axis → ℝ :=
-  let P := stateOf (Z u) (deriv Z u)
-  ![P 1, P 0, 0, 0, P 2]
-
-def readings (Z : ℂ → ℂ) (s : ℂ) (t : ℝ) : ℝ × ℝ :=
-  assembleSignedRoots (coordinates Z (s + (t : ℂ) * direction (center s)))
-
-def rates (Z : ℂ → ℂ) (s : ℂ) : ℝ × ℝ := deriv (readings Z s) 0
-
-abbrev NonzeroIdeal (K : Type*) [Field K] [NumberField K] := {I : Ideal (𝓞 K) // I ≠ ⊥}
-
-def idealTerm (K : Type*) [Field K] [NumberField K] (I : NonzeroIdeal K) (s : ℂ) : ℂ :=
-  (Ideal.absNorm I.1 : ℂ) ^ (-s)
-
-def IsContinuation (K : Type*) [Field K] [NumberField K] (Z : ℂ → ℂ) : Prop :=
-  DifferentiableOn ℂ Z ({1}ᶜ : Set ℂ) ∧
-    ∀ s : ℂ, 1 < s.re → HasSum (fun I : NonzeroIdeal K => idealTerm K I s) (Z s)
-
-def StripZero (Z : ℂ → ℂ) (s : ℂ) : Prop := 0 < s.re ∧ s.re < 1 ∧ Z s = 0
-
-/-- The ordinary contribution current is strictly positive right of the central line iff RH. -/
-theorem positive_current_iff_RH (hprod : ClassicalXiProduct) :
-    (∀ q : ℂ, 0 < q.re → 0 < current centeredXi q) ↔ RiemannHypothesis := by
-  sorry
-
 /-- Strict dominance after full theta integration is equivalent to RH. -/
 theorem all_residual_strict_order_iff_RH [Infinite Upper]
     (hsum : Summable (fun q : Zero => (multiplicity q : ℝ) / ‖q.1‖^2)) :
     (∀ p : ℝ[X], p ≠ 0 → (xiResidualEnergies p).2 < (xiResidualEnergies p).1) ↔ RiemannHypothesis := by
   sorry
 
-/-- The equal-rate criterion for the extended Riemann hypothesis of a number field. -/
-theorem field_rates_iff_critical_line (K : Type*) [Field K] [NumberField K]
-    (Z : ℂ → ℂ) (hZ : IsContinuation K Z) :
-    (∀ s : ℂ, StripZero Z s → (rates Z s).1 = (rates Z s).2) ↔
-      (∀ s : ℂ, StripZero Z s → s.re = 1/2) := by
+/-- An off-line zero yields an explicit geometrically damped polynomial family.
+The estimate uses the total squared inverse-rate mass as a conservative tail bound. -/
+theorem off_line_zero_quantitative_reversal
+    (hsum : Summable (fun q : Zero => (multiplicity q : ℝ) / ‖q.1‖^2))
+    (q : Upper) (hq : q.1.1.re ≠ 0) :
+    ∃ (H : ℝ[X]) (B : ℝ), 0 ≤ B ∧ ∀ n : ℕ,
+      let a := (divisorRate q)⁻¹
+      let D : ℝ[X] := X * (C (2*a.re) - X) * C ((normSq a)⁻¹)
+      let p := H * D^n
+      p ≠ 0 ∧ (xiResidualEnergies p).1 - (xiResidualEnergies p).2 ≤
+        -divisorWeight q + (B * (9/16:ℝ)^n)^2 *
+          (∑' r : Upper, divisorWeight r * ‖(divisorRate r)⁻¹‖^2) := by
   sorry
 
 end Wells.Submission

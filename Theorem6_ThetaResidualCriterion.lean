@@ -87,6 +87,23 @@ private theorem evaluate_damping_small {b z : ℂ} (hb : b ≠ 0) (hz : ‖z‖ 
     ‖z‖ * ‖(↑(2*b.re) : ℂ) - z‖ ≤ (‖b‖ / 4) * (3 * ‖b‖) := by gcongr
     _ = 3/4 * ‖b‖^2 := by ring
 
+private theorem evaluate_damping_sharp {b z : ℂ} (hb : b ≠ 0) (hz : ‖z‖ ≤ ‖b‖ / 4) :
+    ‖evaluate z (dampingPolynomial b)‖ ≤ 9/16 := by
+  have hR : 0 < ‖b‖ := norm_pos_iff.mpr hb
+  have htwo : ‖(↑(2*b.re) : ℂ)‖ ≤ 2 * ‖b‖ := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2)]
+    gcongr
+    exact abs_re_le_norm b
+  have ha : ‖(↑(2*b.re) : ℂ) - z‖ ≤ (9/4 : ℝ) * ‖b‖ :=
+    (norm_sub_le _ _).trans (by linarith)
+  rw [dampingPolynomial, map_mul, map_mul, map_sub, evaluate_X, evaluate_C, evaluate_C,
+    norm_mul, norm_mul, Complex.ofReal_inv, norm_inv, Complex.norm_real,
+    Real.norm_of_nonneg (normSq_nonneg b), ← Complex.sq_norm, ← div_eq_mul_inv,
+    div_le_iff₀ (sq_pos_of_pos hR)]
+  calc
+    ‖z‖ * ‖(↑(2*b.re) : ℂ) - z‖ ≤ (‖b‖ / 4) * ((9/4 : ℝ) * ‖b‖) := by gcongr
+    _ = 9/16 * ‖b‖^2 := by ring
+
 /-- Real affine interpolation at one nonreal atom. Conjugation fixes the coefficients. -/
 private theorem affine_interpolation {b : ℂ} (hb : b.im ≠ 0) (u : ℂ) :
     ∃ L : ℝ[X], evaluate b L = u := by
@@ -206,6 +223,95 @@ private theorem negative_residual_of_nonreal_atom {ι : Type*} {w : ι → ℝ} 
     (hk.add (hs.mul_left (δ n)))).trans_eq ?_
   rw [hk.tsum_add (hs.mul_left (δ n)), tsum_ite_eq, Summable.tsum_mul_left _ hs]
 
+/-- Quantitative version of the separation argument: the same polynomial family works
+for every damping exponent. This bounds the residual by a negative target term
+plus an explicit geometric multiple of the full summable squared mass. -/
+private theorem quantitative_residual_of_nonreal_atom {ι : Type*} {w : ι → ℝ} {a : ι → ℂ}
+    (hw : ∀ i, 1 ≤ w i) (ha : ∀ i, ‖a i‖ ≤ 1) (hs : Summable (fun i => w i * ‖a i‖^2))
+    (j : ι) (hj : (a j).im ≠ 0) :
+    ∃ (H : ℝ[X]) (B : ℝ), 0 ≤ B ∧ ∀ n : ℕ,
+      let p := H * dampingPolynomial (a j)^n
+      p ≠ 0 ∧ (∑' i, spectralTerm (w i) (a i) p) ≤
+        -w j + (B * (9/16:ℝ)^n)^2 * (∑' i, w i * ‖a i‖^2) := by
+  classical
+  let b := a j
+  have hb : b ≠ 0 := fun h => hj (by rw [← show b = a j from rfl, h, zero_im])
+  have hR : 0 < ‖b‖ := norm_pos_iff.mpr hb
+  have hw0 (i : ι) : 0 ≤ w i := zero_le_one.trans (hw i)
+  have hF : ∀ᶠ i in cofinite, ‖a i‖ < ‖b‖/4 := by
+    filter_upwards [hs.tendsto_cofinite_zero.eventually_lt_const
+      (sq_pos_of_pos (div_pos hR (by norm_num : (0:ℝ) < 4)))] with i hi
+    by_contra! hlarge
+    have h₁ : (‖b‖/4)^2 ≤ ‖a i‖^2 := by gcongr
+    have h₂ : ‖a i‖^2 ≤ w i * ‖a i‖^2 := by
+      simpa only [one_mul] using mul_le_mul_of_nonneg_right (hw i) (sq_nonneg ‖a i‖)
+    exact (not_lt_of_ge (h₁.trans h₂)) hi
+  let s : Finset ι := (eventually_cofinite.mp hF).toFinset
+  let others := s.filter (fun i => a i ≠ b ∧ a i ≠ conj b)
+  let G : ℝ[X] := ∏ i ∈ others, mirrorFactor (a i)
+  have hG (z : ℂ) : evaluate z G = ∏ i ∈ others, (z-a i)*(z-conj (a i)) := by
+    rw [show evaluate z G = ∏ i ∈ others, evaluate z (mirrorFactor (a i)) by
+      exact map_prod (evaluate z) _ _]
+    simp_rw [evaluate_mirrorFactor]
+  have hGb : evaluate b G ≠ 0 := by
+    rw [hG]
+    apply Finset.prod_ne_zero_iff.mpr
+    intro i hi
+    have hn := (Finset.mem_filter.mp hi).2
+    refine mul_ne_zero (sub_ne_zero.mpr hn.1.symm) (sub_ne_zero.mpr fun h => hn.2 ?_)
+    simpa only [conj_conj] using (congrArg (starRingEnd ℂ) h).symm
+  obtain ⟨L, hL⟩ := affine_interpolation hj (I / (b * evaluate b G))
+  let H := G * L
+  have hval : b * evaluate b H = I := by
+    change b * evaluate b (G*L) = I
+    rw [map_mul, hL, ← mul_assoc, mul_div_cancel₀ _ (mul_ne_zero hb hGb)]
+  obtain ⟨B, hB0, hB⟩ := evaluate_bound H
+  let P (n : ℕ) := H * dampingPolynomial b ^ n
+  let δ (n : ℕ) := (B * (9/16:ℝ)^n)^2
+  have hP (n : ℕ) : b * evaluate b (P n) = I := by
+    simp [P, evaluate_damping_at_pair hb, hval]
+  have hPc (n : ℕ) : conj b * evaluate (conj b) (P n) = -I := by
+    rw [evaluate_conj, ← map_mul, hP, conj_I]
+  have hzero (n : ℕ) (i : ι) (hi : i ∈ others) : evaluate (a i) (P n) = 0 := by
+    have hGi : evaluate (a i) G = 0 := by
+      rw [hG]
+      exact Finset.prod_eq_zero hi (by simp)
+    simp [P, H, hGi]
+  have hsmall (n : ℕ) (i : ι) (hi : ‖a i‖ < ‖b‖/4) :
+      ‖evaluate (a i) (P n)‖ ≤ B * (9/16:ℝ)^n := by
+    rw [show evaluate (a i) (P n) = evaluate (a i) H * (evaluate (a i) (dampingPolynomial b))^n by
+      simp [P], norm_mul, norm_pow]
+    exact mul_le_mul (hB (a i) (ha i))
+      (pow_le_pow_left₀ (norm_nonneg _) (evaluate_damping_sharp hb hi.le) _) (by positivity) hB0
+  have hpoint (n : ℕ) (i : ι) : spectralTerm (w i) (a i) (P n) ≤
+      (if i = j then -w j else 0) + δ n * (w i * ‖a i‖^2) := by
+    have hδ : 0 ≤ δ n * (w i * ‖a i‖^2) := mul_nonneg (sq_nonneg _) (mul_nonneg (hw0 i) (sq_nonneg _))
+    by_cases hij : i = j
+    · subst i
+      simp only [spectralTerm, ← show b = a j from rfl, hP, I_sq, neg_re, one_re, mul_neg, mul_one,
+        if_pos rfl]
+      exact le_add_of_nonneg_right hδ
+    simp only [if_neg hij, zero_add]
+    by_cases hi : ‖a i‖ < ‖b‖/4
+    · exact (le_abs_self _).trans (spectralTerm_bound (hw0 i) (hsmall n i hi))
+    · have hs : i ∈ s := (eventually_cofinite.mp hF).mem_toFinset.mpr hi
+      by_cases hb₁ : a i = b
+      · simp only [spectralTerm, hb₁, hP, I_sq, neg_re, one_re, mul_neg, mul_one]
+        exact (neg_nonpos.mpr (hw0 i)).trans (by simpa [hb₁] using hδ)
+      by_cases hb₂ : a i = conj b
+      · simp only [spectralTerm, hb₂, hPc, neg_sq, I_sq, neg_re, one_re, mul_neg, mul_one]
+        exact (neg_nonpos.mpr (hw0 i)).trans (by simpa [hb₂] using hδ)
+      simp [spectralTerm, hzero n i (Finset.mem_filter.mpr ⟨hs,hb₁,hb₂⟩), hδ]
+  refine ⟨H, B, hB0, ?_⟩
+  intro n
+  change P n ≠ 0 ∧ (∑' i, spectralTerm (w i) (a i) (P n)) ≤
+    -w j + δ n * (∑' i, w i * ‖a i‖^2)
+  refine ⟨fun h => I_ne_zero (by simpa [h] using (hP n).symm), ?_⟩
+  have hk : Summable (fun i : ι => if i = j then -w j else 0) := hasSum_ite_eq _ _ |>.summable
+  refine (Summable.tsum_le_tsum (hpoint n) (spectralTerm_summable hw0 ha hs _)
+    (hk.add (hs.mul_left (δ n)))).trans_eq ?_
+  rw [hk.tsum_add (hs.mul_left (δ n)), tsum_ite_eq, Summable.tsum_mul_left _ hs]
+
 private def inverseRate (q : Upper) : ℂ := (divisorRate q)⁻¹
 
 private theorem inverseRate_le_one (q : Upper) : ‖inverseRate q‖ ≤ 1 := by
@@ -283,6 +389,28 @@ private theorem inverseRate_im_eq_zero_iff (q : Upper) :
   have hn : normSq (divisorRate q) ≠ 0 := (normSq_pos.mpr hd).ne'
   have hy : q.1.1.im ≠ 0 := ne_of_gt q.2
   simp [hn, hy]
+
+/-- An off-line zero yields an explicit geometrically damped polynomial family.
+The estimate uses the total squared inverse-rate mass as a conservative tail bound. -/
+theorem off_line_zero_quantitative_reversal
+    (hsum : Summable (fun q : Zero => (multiplicity q : ℝ) / ‖q.1‖^2))
+    (q : Upper) (hq : q.1.1.re ≠ 0) :
+    ∃ (H : ℝ[X]) (B : ℝ), 0 ≤ B ∧ ∀ n : ℕ,
+      let a := (divisorRate q)⁻¹
+      let D : ℝ[X] := X * (C (2*a.re) - X) * C ((normSq a)⁻¹)
+      let p := H * D^n
+      p ≠ 0 ∧ (xiResidualEnergies p).1 - (xiResidualEnergies p).2 ≤
+        -divisorWeight q + (B * (9/16:ℝ)^n)^2 *
+          (∑' r : Upper, divisorWeight r * ‖(divisorRate r)⁻¹‖^2) := by
+  obtain ⟨H, B, hB, hP⟩ := quantitative_residual_of_nonreal_atom divisorWeight_ge_one
+    inverseRate_le_one (xi_spectral_sum hsum) q
+      (fun hi => hq ((inverseRate_im_eq_zero_iff q).mp hi))
+  refine ⟨H, B, hB, ?_⟩
+  intro n
+  have hn := hP n
+  dsimp only at hn ⊢
+  rw [energy_difference_spectrum hsum]
+  exact hn
 
 /-- A hypothetical off-line zero yields a nonzero polynomial favoring the opposite energy.
 All terms from the actual inverse zero spectrum and all theta scales enter the comparison. -/
@@ -373,6 +501,7 @@ theorem RH_implies_strict_order_for_complex_coordinates [Infinite Upper]
   · exact add_lt_add_of_lt_of_le (H u hu) (hle v)
   · exact add_lt_add_of_le_of_lt (hle u) (H v hv)
 
+#print axioms Wells.ThetaResidualCriterion.off_line_zero_quantitative_reversal
 #print axioms Wells.ThetaResidualCriterion.off_line_zero_yields_reversed_energy_order
 #print axioms Wells.ThetaResidualCriterion.all_residual_weak_order_implies_RH
 #print axioms Wells.ThetaResidualCriterion.RH_implies_all_residual_strict_order
