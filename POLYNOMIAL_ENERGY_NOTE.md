@@ -121,3 +121,8 @@ The earlier CI checked the qualitative criterion. The new quantitative formaliza
 [3] J. C. Lagarias, On a positivity property of the Riemann ξ-function, Acta Arith. 89 (1999), 217–234. https://doi.org/10.4064/aa-89-3-217-234. Eq. (1.5) credits the earlier criterion to Hinkkanen.
 
 [4] R. N. Wells, Contributions and the Riemann Hypothesis, manuscript, December 13, 2026 revision.
+
+
+## Subsequent formal revision
+
+See [FINITE_DEGREE_NOTE.md](FINITE_DEGREE_NOTE.md) for the new selected degree-bound statements and the explicit zero-data constant. The earlier note's verification descriptions refer to its original revision.

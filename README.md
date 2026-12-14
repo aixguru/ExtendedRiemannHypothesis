@@ -1,27 +1,20 @@
-# Integrated Polynomial Energies and Quantitative Detection of Off-Critical-Line Zeros
+# Explicit Degree Bounds for Integrated Polynomial Detection of Off-Critical-Line Zeros
 
-Royce Nathan Wells. A focused Lean formalization and companion research note extracted from *Contributions and the Riemann Hypothesis* (December 13, 2026 revision).
+Royce Nathan Wells. A focused revision of the integrated polynomial-energy development.
 
-## Advertised results
+## Selected formal results
 
-| Challenge declaration | Mathematical content |
-| --- | --- |
-| `Wells.Submission.all_residual_strict_order_iff_RH` | Given inverse-square summability and infinitely many upper centered xi zeros, strict dominance of the first integrated Appell energy over the second for every nonzero real polynomial is equivalent to Mathlib's RiemannHypothesis. |
-| `Wells.Submission.off_line_zero_quantitative_reversal` | Given inverse-square summability and any upper off-line zero, a real polynomial family preserves the negative target contribution and bounds the remaining contribution by an explicit factor (9/16)^(2n) times the total squared inverse-rate mass. |
+- `Wells.Submission.off_line_zero_degree_reversal_bound`: for a specified complete finite competing-zero window of size M and an upper bound T on the total squared inverse-rate mass, constructs a nonzero polynomial of degree at most 2M+1+2n. Its integrated energy difference is at most -m+B²T(9/16)^(2n), where B is explicitly defined from the supplied zero data and m is the target multiplicity.
+- `Wells.Submission.off_line_zero_explicit_degree_witness`: fixes the damping exponent by the explicit natural ceiling N=ceil(2B²T/m), and gives a witness of degree at most 2M+1+2N with energy difference at most -m/2.
+- `Wells.Submission.xiWindowConstant`: the explicit separation constant is selected for Comparator definition matching.
 
-The [research note](POLYNOMIAL_ENERGY_NOTE.md) gives the full definitions, exact spectral and Hankel representations, polynomial construction, degree bound, and normalized matrix consequence. The comparator selects only the integrated-energy result family. The classical current and number-field radial identities are not advertised results here. The wider development remains intact as background in the repository and on the original theorem-6-palomar branch.
+The complete-window condition requires that every competing inverse-rate node of magnitude at least one quarter of the target magnitude be supplied, excluding the target and its conjugate. Such a window exists under inverse-square summability. T may be a certified upper bound on the full squared inverse-rate mass; no exact evaluation of the infinite sum is required if an upper bound is known. The degree bound controls the order of the finite Hankel matrix needed to exhibit a negative quadratic form, namely degree plus one. It is data-dependent, not uniform over hypothetical zeros.
 
-The equivalence is conditional on the explicitly stated classical divisor inputs, not a proof of RH. The quantitative result is conditional on a hypothetical off-line zero, not a numerical exclusion of such zeros.
+The [research note](POLYNOMIAL_ENERGY_NOTE.md) explains the mathematical derivation, the classical Hankel literature, and the sharper pair-specific and normalized eigenvalue estimates. The separate [degree-bound addendum](FINITE_DEGREE_NOTE.md) matches the new selected formal statements exactly and explains how the geometric estimate gives a logarithmic choice of exponent. The earlier RH equivalence and existential quantitative reversal are preserved in the proof development but are not selected. No unconditional RH proof or claim of established originality is made.
 
-## Prior literature and contribution
+## Verification and resubmission
 
-The underlying all-order positivity is a shifted reciprocal-zero Hankel criterion in the tradition of Grommer and Chebotarev; see Baricz and Štampach, [Linear Algebra Appl. 548 (2018), 259–272](https://doi.org/10.1016/j.laa.2018.03.012), Theorem 10. See also Suzuki, [Aspects of the screw function corresponding to the Riemann zeta-function](https://doi.org/10.1112/jlms.12785), Theorem 1.8, for another moment criterion. The current identity in the larger development reformulates the classical criterion discussed by Lagarias, [Acta Arith. 89 (1999), 217–234](https://doi.org/10.4064/aa-89-3-217-234), Eq. (1.5), attributed there to Hinkkanen.
-
-The contribution investigated here is the exact integrated Appell-energy representation and a constructive, quantitative separation estimate with a finite-degree witness. No claim of priority is made for the underlying moment criterion or without a broader literature comparison.
-
-## Build, verification, and submission
-
-Install the pinned Lean toolchain through Elan and run:
+The prior commit ed853984769b24c73ff79db1e6e1e91e9daad593 passed GitHub CI and Palomar mechanical verification. The new degree-bound statements and their proofs require fresh checks. The original branches are preserved.
 
 ```sh
 lake exe cache get
@@ -29,9 +22,4 @@ lake build
 ./scripts/verify-comparator.sh
 ```
 
-
-The earlier commit 0183f3c5094ec16a61408fc92cec7a14d99ca053 passed [GitHub CI](https://github.com/aixguru/ExtendedRiemannHypothesis/actions/runs/49174402856). Its qualitative integrated-energy equivalence is preserved. The new quantitative declaration and focused comparator require a fresh successful build and comparator run on this revision. Archived Lean 4.19.0 reports and checksums describe an earlier source snapshot and must not be interpreted as validation of the new quantitative result.
-
-The stronger pair-specific tail, explicit degree bound, and normalized eigenvalue bound in the companion note are mathematical derivations, not yet separately formalized in Lean. The advertised quantitative declaration uses the weaker total-mass, single-target estimate.
-
-Submit the exact checked commit to the [Palomar submission form](https://submit.palomar-registry.org/) with comparator path `comparator.json`. A new submission is distinct from a registration. Human peer review and research novelty are not established by kernel checking.
+After successful checks, use the exact verified commit and comparator.json at the [Palomar submission form](https://submit.palomar-registry.org/).

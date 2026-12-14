@@ -4,15 +4,15 @@ public import Mathlib
 
 @[expose] public section
 
-/-! # Integrated polynomial-energy criterion for the Riemann Hypothesis
+/-! # Explicit degree bounds for detecting an off-critical-line xi zero
 
-The centered xi zero divisor defines a heat trace and two Appell energies.
-The first theorem characterizes RH by strict positivity of their difference.
-The second gives an explicit quantitative obstruction from any off-line zero.
-Neither theorem asserts RH unconditionally. -/
+The reflected Appell energy difference is tested with a polynomial whose
+allowed degree is bounded in terms of a specified complete competing-zero
+window and a certified upper bound for the squared inverse-rate mass.
+These are conditional detection results, not an unconditional RH proof. -/
 
 open Complex MeasureTheory Polynomial Set
-open scoped BigOperators Nat
+open scoped BigOperators Nat ComplexConjugate
 
 noncomputable section
 namespace Wells.Submission
@@ -72,24 +72,45 @@ def integratedEnergies {N : ℕ} (Θ : ℝ → ℝ) (c : Fin N → ℝ) : ℝ ×
 def xiResidualEnergies (p : ℝ[X]) : ℝ × ℝ :=
   integratedEnergies xiTheta (fun i : Fin (p.natDegree+1) => p.coeff i)
 
-/-- Strict dominance after full theta integration is equivalent to RH. -/
-theorem all_residual_strict_order_iff_RH [Infinite Upper]
-    (hsum : Summable (fun q : Zero => (multiplicity q : ℝ) / ‖q.1‖^2)) :
-    (∀ p : ℝ[X], p ≠ 0 → (xiResidualEnergies p).2 < (xiResidualEnergies p).1) ↔ RiemannHypothesis := by
+/-- Explicit separation constant from the supplied finite zero window. -/
+def xiWindowConstant (q : Upper) (s : Finset Upper) : ℝ :=
+  let b := (divisorRate q)⁻¹
+  let a (r : Upper) := (divisorRate r)⁻¹
+  let u := I / (b * ∏ r ∈ s, (b-a r)*(b-conj (a r)))
+  let k := u.im / b.im
+  (4:ℝ)^s.card * (‖u.re-k*b.re‖+‖k‖)
+
+/-- An explicit degree bound at each damping exponent, with all constants
+specified by the finite competing-zero window and a certified spectral mass bound. -/
+theorem off_line_zero_degree_reversal_bound
+    (hsum : Summable (fun q : Zero => (multiplicity q : ℝ) / ‖q.1‖^2))
+    (q : Upper) (hq : q.1.1.re ≠ 0) (s : Finset Upper)
+    (hsep : ∀ r ∈ s, (divisorRate r)⁻¹ ≠ (divisorRate q)⁻¹ ∧
+      (divisorRate r)⁻¹ ≠ conj ((divisorRate q)⁻¹))
+    (hcover : ∀ r : Upper, ‖(divisorRate q)⁻¹‖/4 ≤ ‖(divisorRate r)⁻¹‖ →
+      (divisorRate r)⁻¹ ≠ (divisorRate q)⁻¹ →
+      (divisorRate r)⁻¹ ≠ conj ((divisorRate q)⁻¹) → r ∈ s)
+    (T : ℝ) (hT : (∑' r : Upper, divisorWeight r * ‖(divisorRate r)⁻¹‖^2) ≤ T) (n : ℕ) :
+    ∃ p : ℝ[X], p ≠ 0 ∧ p.natDegree ≤ 2*s.card+1+2*n ∧
+      (xiResidualEnergies p).1 - (xiResidualEnergies p).2 ≤
+        -divisorWeight q + (xiWindowConstant q s * (9/16:ℝ)^n)^2 * T := by
   sorry
 
-/-- An off-line zero yields an explicit geometrically damped polynomial family.
-The estimate uses the total squared inverse-rate mass as a conservative tail bound. -/
-theorem off_line_zero_quantitative_reversal
+/-- A fully specified degree limit with a guaranteed energy reversal of at
+least half the target multiplicity. No existential polynomial or tail constant
+appears in the degree limit. -/
+theorem off_line_zero_explicit_degree_witness
     (hsum : Summable (fun q : Zero => (multiplicity q : ℝ) / ‖q.1‖^2))
-    (q : Upper) (hq : q.1.1.re ≠ 0) :
-    ∃ (H : ℝ[X]) (B : ℝ), 0 ≤ B ∧ ∀ n : ℕ,
-      let a := (divisorRate q)⁻¹
-      let D : ℝ[X] := X * (C (2*a.re) - X) * C ((normSq a)⁻¹)
-      let p := H * D^n
-      p ≠ 0 ∧ (xiResidualEnergies p).1 - (xiResidualEnergies p).2 ≤
-        -divisorWeight q + (B * (9/16:ℝ)^n)^2 *
-          (∑' r : Upper, divisorWeight r * ‖(divisorRate r)⁻¹‖^2) := by
+    (q : Upper) (hq : q.1.1.re ≠ 0) (s : Finset Upper)
+    (hsep : ∀ r ∈ s, (divisorRate r)⁻¹ ≠ (divisorRate q)⁻¹ ∧
+      (divisorRate r)⁻¹ ≠ conj ((divisorRate q)⁻¹))
+    (hcover : ∀ r : Upper, ‖(divisorRate q)⁻¹‖/4 ≤ ‖(divisorRate r)⁻¹‖ →
+      (divisorRate r)⁻¹ ≠ (divisorRate q)⁻¹ →
+      (divisorRate r)⁻¹ ≠ conj ((divisorRate q)⁻¹) → r ∈ s)
+    (T : ℝ) (hT : (∑' r : Upper, divisorWeight r * ‖(divisorRate r)⁻¹‖^2) ≤ T) :
+    let N := Nat.ceil (2 * (xiWindowConstant q s)^2 * T / divisorWeight q)
+    ∃ p : ℝ[X], p ≠ 0 ∧ p.natDegree ≤ 2*s.card+1+2*N ∧
+      (xiResidualEnergies p).1 - (xiResidualEnergies p).2 ≤ -divisorWeight q / 2 := by
   sorry
 
 end Wells.Submission

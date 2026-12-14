@@ -2,10 +2,12 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "Wells.Submission.all_residual_strict_order_iff_RH",
-    "Wells.Submission.off_line_zero_quantitative_reversal"
+    "Wells.Submission.off_line_zero_degree_reversal_bound",
+    "Wells.Submission.off_line_zero_explicit_degree_witness"
   ],
-  "definition_names": [],
+  "definition_names": [
+    "Wells.Submission.xiWindowConstant"
+  ],
   "permitted_axioms": [
     "propext",
     "Quot.sound",

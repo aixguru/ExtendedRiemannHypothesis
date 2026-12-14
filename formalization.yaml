@@ -2,14 +2,14 @@
 version: "v0.4"
 
 project:
-  name: "Integrated Polynomial Energies and Quantitative Detection of Off-Critical-Line Zeros"
+  name: "Explicit Degree Bounds for Integrated Polynomial Detection of Off-Critical-Line Zeros"
   description: >-
-    This focused development represents a shifted reciprocal-zero Hankel form
-    as the difference of two reflected Appell energies integrated against the
-    actual centered xi zero-divisor heat trace. It proves an RH equivalence
-    with explicit divisor assumptions and develops a quantitative polynomial
-    separation bound for a hypothetical off-line zero. No unconditional RH
-    proof is claimed.
+    This focused development bounds the degree of a real polynomial whose
+    reflected Appell energy difference detects a hypothetical off-critical-line
+    xi zero. A specified complete finite competing-zero window and a certified
+    upper bound on the squared inverse-rate mass determine the explicit error
+    constant and degree limit. The underlying Hankel positivity criterion is
+    classical. No unconditional RH proof is claimed.
   authors: ["Royce Nathan Wells"]
   license: "Apache-2.0"
   responsible_maintainers: ["Royce Nathan Wells"]
@@ -50,14 +50,14 @@ related_formalizations: []
 
 status:
   scope: >-
-    The selected statements concern only the ordinary xi integrated polynomial
-    energies. Classical inverse-square summability is an explicit hypothesis
-    in both. Infinitude of the upper divisor enters the strict-order
-    equivalence. The quantitative bound uses a single target multiplicity
-    and the full squared inverse-rate mass. The companion note proves sharper
-    pair-specific bounds, an explicit degree bound, and a normalized matrix
-    consequence in prose; those stronger statements are not separately
-    formalized. Current and number-field rate criteria are not selected.
+    The two selected statements give an explicit degree bound for each damping
+    exponent and a direct natural-ceiling degree bound with an energy deficit
+    of at least half the target multiplicity. Both assume inverse-square
+    summability, a hypothetical upper off-line zero, a complete specified finite
+    competing-zero window, and a certified upper bound on the full squared
+    inverse-rate mass. The explicit window constant is selected for definition
+    comparison. The qualitative RH equivalence and prior existential
+    quantitative theorem remain in the development but are not selected.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -78,37 +78,37 @@ automation:
 
 fidelity:
   divergences: >-
-    The new quantitative declaration is weaker than the companion note's
-    pair-specific estimate and does not formalize its degree or normalized
-    eigenvalue bound. No assertion is made that integrated energies are
-    separately nonnegative without a nonnegative theta density. The
-    equivalence is not an unconditional proof of RH. The other manuscript
-    criteria remain in the broader development but are outside the selected
-    statements.
+    The selected degree bound uses one target multiplicity and a conservative
+    full-mass upper bound, rather than the sharper pair-specific tail estimate.
+    The logarithmic exponent follows from the geometric estimate; the direct
+    natural-ceiling exponent is separately formalized. The stronger normalized
+    eigenvalue statement is in the mathematical note, not separately selected.
+    The finite Hankel matrix consequence follows by padding the coefficients.
+    The result is conditional and does not prove RH.
 
 review:
   status: "agent-reviewed"
   reviewers: ["OpenAI ChatGPT"]
   notes: >-
-    The earlier commit 0183f3c5094ec16a61408fc92cec7a14d99ca053 passed
-    GitHub CI, including the existing qualitative criterion. The new
-    quantitative declaration and the narrowed Comparator surface require a
-    fresh Lean build and Comparator check. No new kernel verification,
-    independent human review, or exhaustive originality audit is asserted
-    by this metadata.
+    The previous revision ed853984769b24c73ff79db1e6e1e91e9daad593
+    passed GitHub CI and Palomar mechanical verification. Its editorial review
+    requested a selected explicit witness-degree or normalized Rayleigh-quotient
+    bound. New source addresses the degree request; fresh Lean and Comparator
+    verification on this revision is required. No independent human review or
+    originality determination is asserted.
 
 alignment:
   namespace: "Wells.Submission"
   statements:
-    - source: "POLYNOMIAL_ENERGY_NOTE.md, Sections 1–2"
-      lean: "Wells.Submission.all_residual_strict_order_iff_RH"
-      module: "Solution"
-      status: "proved"
-      note: "Existing integrated-energy equivalence with the explicit summability and infinitude assumptions."
-    - source: "POLYNOMIAL_ENERGY_NOTE.md, Section 3, conservative total-mass bound"
-      lean: "Wells.Submission.off_line_zero_quantitative_reversal"
+    - source: "FINITE_DEGREE_NOTE.md, Specified zero data and selected finite-degree theorem"
+      lean: "Wells.Submission.off_line_zero_degree_reversal_bound"
       module: "Solution"
       status: "other"
-      note: "New proof source provided; fresh kernel and Comparator checks required. The claim is the single-target, total-mass variant, not the stronger degree or pair-specific bound."
+      note: "Explicit finite-window constant, degree at every exponent, and full energy error estimate; fresh kernel and Comparator checks required."
+    - source: "FINITE_DEGREE_NOTE.md, Explicit degree limit and matrix dimension"
+      lean: "Wells.Submission.off_line_zero_explicit_degree_witness"
+      module: "Solution"
+      status: "other"
+      note: "Direct natural-ceiling degree limit and guaranteed energy deficit; fresh kernel and Comparator checks required."
 
 acknowledgements: "Thanks to Lean and Mathlib contributors. ChatGPT assisted with formalization and research-note preparation."

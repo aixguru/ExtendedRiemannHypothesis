@@ -312,6 +312,181 @@ private theorem quantitative_residual_of_nonreal_atom {ι : Type*} {w : ι → �
     (hk.add (hs.mul_left (δ n)))).trans_eq ?_
   rw [hk.tsum_add (hs.mul_left (δ n)), tsum_ite_eq, Summable.tsum_mul_left _ hs]
 
+/-- The explicit uniform bound on the interpolant on the unit disk.
+The window contains the competing nodes, not the target conjugate pair. -/
+private def finiteWindowConstant {ι : Type*} (a : ι → ℂ) (j : ι) (s : Finset ι) : ℝ :=
+  let b := a j
+  let u := I / (b * ∏ i ∈ s, (b - a i) * (b - conj (a i)))
+  let k := u.im / b.im
+  (4:ℝ)^s.card * (‖u.re - k*b.re‖ + ‖k‖)
+
+/-- With a specified finite window, every damping exponent has an explicit
+degree bound and an error constant expressed entirely in the spectral data. -/
+private theorem bounded_degree_residual_of_nonreal_atom {ι : Type*} {w : ι → ℝ} {a : ι → ℂ}
+    (hw : ∀ i, 1 ≤ w i) (ha : ∀ i, ‖a i‖ ≤ 1)
+    (hs : Summable (fun i => w i * ‖a i‖^2))
+    (j : ι) (hj : (a j).im ≠ 0) (s : Finset ι)
+    (hsep : ∀ i ∈ s, a i ≠ a j ∧ a i ≠ conj (a j))
+    (hcover : ∀ i, ‖a j‖/4 ≤ ‖a i‖ → a i ≠ a j → a i ≠ conj (a j) → i ∈ s)
+    (T : ℝ) (hT : (∑' i, w i * ‖a i‖^2) ≤ T) (n : ℕ) :
+    ∃ p : ℝ[X], p ≠ 0 ∧ p.natDegree ≤ 2*s.card+1+2*n ∧
+      (∑' i, spectralTerm (w i) (a i) p) ≤
+        -w j + (finiteWindowConstant a j s * (9/16:ℝ)^n)^2 * T := by
+  classical
+  let b := a j
+  have hb : b ≠ 0 := fun h => hj (by rw [← show b = a j from rfl, h, zero_im])
+  have hw0 (i : ι) : 0 ≤ w i := zero_le_one.trans (hw i)
+  let G : ℝ[X] := ∏ i ∈ s, mirrorFactor (a i)
+  have hG (z : ℂ) : evaluate z G = ∏ i ∈ s, (z-a i)*(z-conj (a i)) := by
+    rw [show evaluate z G = ∏ i ∈ s, evaluate z (mirrorFactor (a i)) by
+      exact map_prod (evaluate z) _ _]
+    simp_rw [evaluate_mirrorFactor]
+  have hGb : evaluate b G ≠ 0 := by
+    rw [hG]
+    apply Finset.prod_ne_zero_iff.mpr
+    intro i hi
+    have hn := hsep i hi
+    refine mul_ne_zero (sub_ne_zero.mpr hn.1.symm) (sub_ne_zero.mpr fun h => hn.2 ?_)
+    simpa only [conj_conj] using (congrArg (starRingEnd ℂ) h).symm
+  let u := I / (b * ∏ i ∈ s, (b-a i)*(b-conj (a i)))
+  let k := u.im / b.im
+  let L : ℝ[X] := C (u.re-k*b.re) + C k * X
+  have hL : evaluate b L = u := by
+    apply Complex.ext
+    · simp [L, Complex.mul_re, k]
+    · simp [L, Complex.mul_im, k, hj, b]
+  let H := G * L
+  have hu : u = I / (b * evaluate b G) := by
+    rw [hG]
+  have hval : b * evaluate b H = I := by
+    change b * evaluate b (G*L) = I
+    rw [map_mul, hL, hu, ← mul_assoc, mul_div_cancel₀ _ (mul_ne_zero hb hGb)]
+  let B := finiteWindowConstant a j s
+  have hB0 : 0 ≤ B := by
+    dsimp [B, finiteWindowConstant]
+    positivity
+  have hGbound (z : ℂ) (hz : ‖z‖ ≤ 1) : ‖evaluate z G‖ ≤ (4:ℝ)^s.card := by
+    rw [hG, Complex.norm_prod]
+    calc
+      _ ≤ ∏ i ∈ s, (4:ℝ) := Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => by
+        rw [norm_mul]
+        have h1 : ‖z-a i‖ ≤ 2 := (norm_sub_le _ _).trans (by linarith [ha i])
+        have h2 : ‖z-conj (a i)‖ ≤ 2 := (norm_sub_le _ _).trans (by
+          rw [Complex.norm_conj]
+          linarith [ha i])
+        calc
+          _ ≤ (2:ℝ)*2 := mul_le_mul h1 h2 (norm_nonneg _) (by norm_num)
+          _ = 4 := by norm_num)
+      _ = _ := by simp
+  have hLbound (z : ℂ) (hz : ‖z‖ ≤ 1) :
+      ‖evaluate z L‖ ≤ ‖u.re-k*b.re‖ + ‖k‖ := by
+    simp only [L, map_add, map_mul, evaluate_C, evaluate_X]
+    calc
+      _ ≤ ‖((u.re-k*b.re : ℝ) : ℂ)‖ + ‖(k:ℂ)*z‖ := norm_add_le _ _
+      _ = ‖u.re-k*b.re‖ + ‖k‖ * ‖z‖ := by simp only [norm_mul, Complex.norm_real]
+      _ ≤ _ := add_le_add le_rfl (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hz (norm_nonneg k))
+  have hB (z : ℂ) (hz : ‖z‖ ≤ 1) : ‖evaluate z H‖ ≤ B := by
+    change ‖evaluate z (G*L)‖ ≤ (4:ℝ)^s.card * (‖u.re-k*b.re‖+‖k‖)
+    rw [map_mul, norm_mul]
+    exact mul_le_mul (hGbound z hz) (hLbound z hz) (norm_nonneg _) (by positivity)
+  have hmirror (i : ι) : (mirrorFactor (a i)).natDegree ≤ 2 := by
+    unfold mirrorFactor
+    apply natDegree_add_le_of_degree_le
+    · apply (natDegree_sub_le _ _).trans
+      apply max_le
+      · simp
+      · exact (natDegree_C_mul_le _ _).trans (by simp)
+    · simp
+  have hGdeg : G.natDegree ≤ 2*s.card := by
+    calc
+      _ ≤ ∑ i ∈ s, (mirrorFactor (a i)).natDegree := natDegree_prod_le _ _
+      _ ≤ ∑ i ∈ s, (2:ℕ) := Finset.sum_le_sum (fun i _ => hmirror i)
+      _ = _ := by simp [Nat.mul_comm]
+  have hLdeg : L.natDegree ≤ 1 := by
+    change (C (u.re-k*b.re) + C k * X : ℝ[X]).natDegree ≤ 1
+    apply natDegree_add_le_of_degree_le
+    · change (C (u.re-k*b.re) : ℝ[X]).natDegree ≤ 1
+      simp only [natDegree_C]
+      omega
+    · exact (natDegree_C_mul_le _ _).trans (by simp)
+  have hDdeg : (dampingPolynomial b).natDegree ≤ 2 := by
+    unfold dampingPolynomial
+    have hdiff : (C (2*b.re) - (X : ℝ[X])).natDegree ≤ 1 := by
+      apply (natDegree_sub_le _ _).trans
+      change max (C (2*b.re) : ℝ[X]).natDegree (X : ℝ[X]).natDegree ≤ 1
+      simp only [natDegree_C, natDegree_X]
+      omega
+    calc
+      _ ≤ ((X : ℝ[X]) * (C (2*b.re) - X)).natDegree := natDegree_mul_C_le _ _
+      _ ≤ (X : ℝ[X]).natDegree + (C (2*b.re) - (X : ℝ[X])).natDegree := natDegree_mul_le
+      _ ≤ 2 := by rw [natDegree_X]; omega
+  have hHdeg : H.natDegree ≤ 2*s.card+1 := natDegree_mul_le_of_le hGdeg hLdeg
+  let P (n : ℕ) := H * dampingPolynomial b ^ n
+  let δ (n : ℕ) := (B * (9/16:ℝ)^n)^2
+  have hPdeg (n : ℕ) : (P n).natDegree ≤ 2*s.card+1+2*n := by
+    have h := natDegree_mul_le_of_le hHdeg (natDegree_pow_le_of_le n hDdeg)
+    simpa [P, Nat.mul_comm] using h
+  have hP (n : ℕ) : b * evaluate b (P n) = I := by
+    simp [P, evaluate_damping_at_pair hb, hval]
+  have hPc (n : ℕ) : conj b * evaluate (conj b) (P n) = -I := by
+    rw [evaluate_conj, ← map_mul, hP, conj_I]
+  have hzero (n : ℕ) (i : ι) (hi : i ∈ s) : evaluate (a i) (P n) = 0 := by
+    have hGi : evaluate (a i) G = 0 := by
+      rw [hG]
+      exact Finset.prod_eq_zero hi (by simp)
+    simp [P, H, hGi]
+  have hsmall (n : ℕ) (i : ι) (hi : ‖a i‖ < ‖b‖/4) :
+      ‖evaluate (a i) (P n)‖ ≤ B * (9/16:ℝ)^n := by
+    rw [show evaluate (a i) (P n) = evaluate (a i) H * (evaluate (a i) (dampingPolynomial b))^n by
+      simp [P], norm_mul, norm_pow]
+    exact mul_le_mul (hB (a i) (ha i))
+      (pow_le_pow_left₀ (norm_nonneg _) (evaluate_damping_sharp hb hi.le) _) (by positivity) hB0
+  have hpoint (n : ℕ) (i : ι) : spectralTerm (w i) (a i) (P n) ≤
+      (if i = j then -w j else 0) + δ n * (w i * ‖a i‖^2) := by
+    have hδ : 0 ≤ δ n * (w i * ‖a i‖^2) := mul_nonneg (sq_nonneg _) (mul_nonneg (hw0 i) (sq_nonneg _))
+    by_cases hij : i = j
+    · subst i
+      simp only [spectralTerm, ← show b = a j from rfl, hP, I_sq, neg_re, one_re, mul_neg, mul_one,
+        if_pos rfl]
+      exact le_add_of_nonneg_right hδ
+    simp only [if_neg hij, zero_add]
+    by_cases hi : ‖a i‖ < ‖b‖/4
+    · exact (le_abs_self _).trans (spectralTerm_bound (hw0 i) (hsmall n i hi))
+    · by_cases hb₁ : a i = b
+      · simp only [spectralTerm, hb₁, hP, I_sq, neg_re, one_re, mul_neg, mul_one]
+        exact (neg_nonpos.mpr (hw0 i)).trans (by simpa [hb₁] using hδ)
+      by_cases hb₂ : a i = conj b
+      · simp only [spectralTerm, hb₂, hPc, neg_sq, I_sq, neg_re, one_re, mul_neg, mul_one]
+        exact (neg_nonpos.mpr (hw0 i)).trans (by simpa [hb₂] using hδ)
+      simp [spectralTerm, hzero n i (hcover i (le_of_not_gt hi) hb₁ hb₂), hδ]
+  refine ⟨P n, fun h => I_ne_zero (by simpa [h] using (hP n).symm), hPdeg n, ?_⟩
+  have hk : Summable (fun i : ι => if i = j then -w j else 0) := hasSum_ite_eq _ _ |>.summable
+  calc
+    _ ≤ ∑' i, ((if i = j then -w j else 0) + δ n * (w i * ‖a i‖^2)) :=
+      Summable.tsum_le_tsum (hpoint n) (spectralTerm_summable hw0 ha hs _)
+        (hk.add (hs.mul_left (δ n)))
+    _ = -w j + δ n * (∑' i, w i * ‖a i‖^2) := by
+      rw [hk.tsum_add (hs.mul_left (δ n)), tsum_ite_eq, Summable.tsum_mul_left _ hs]
+    _ ≤ -w j + δ n * T :=
+      add_le_add le_rfl (mul_le_mul_of_nonneg_left hT (show 0 ≤ δ n from sq_nonneg _))
+
+/-- A simple closed-form damping budget. The geometric bound is much sharper,
+but the reciprocal linear estimate also gives a direct natural-ceiling bound. -/
+private theorem damping_sq_times_nat (n : ℕ) :
+    ((9/16:ℝ)^n)^2 * ((n:ℝ)+1) ≤ 1 := by
+  induction n with
+  | zero => norm_num
+  | succ n ih =>
+    have h : (81/256:ℝ)*((n:ℝ)+2) ≤ (n:ℝ)+1 := by
+      linarith [show (0:ℝ) ≤ (n:ℝ) by positivity]
+    calc
+      _ = ((9/16:ℝ)^n)^2 * ((81/256:ℝ)*((n:ℝ)+2)) := by
+        rw [pow_succ, Nat.cast_succ]
+        ring
+      _ ≤ ((9/16:ℝ)^n)^2 * ((n:ℝ)+1) :=
+        mul_le_mul_of_nonneg_left h (sq_nonneg _)
+      _ ≤ 1 := ih
+
 private def inverseRate (q : Upper) : ℂ := (divisorRate q)⁻¹
 
 private theorem inverseRate_le_one (q : Upper) : ‖inverseRate q‖ ≤ 1 := by
@@ -412,6 +587,73 @@ theorem off_line_zero_quantitative_reversal
   rw [energy_difference_spectrum hsum]
   exact hn
 
+/-- Explicit separation constant from the supplied finite zero window. -/
+def xiWindowConstant (q : Upper) (s : Finset Upper) : ℝ :=
+  let b := (divisorRate q)⁻¹
+  let a (r : Upper) := (divisorRate r)⁻¹
+  let u := I / (b * ∏ r ∈ s, (b-a r)*(b-conj (a r)))
+  let k := u.im / b.im
+  (4:ℝ)^s.card * (‖u.re-k*b.re‖+‖k‖)
+
+/-- An explicit degree bound at each damping exponent, with all constants
+specified by the finite competing-zero window and a certified spectral mass bound. -/
+theorem off_line_zero_degree_reversal_bound
+    (hsum : Summable (fun q : Zero => (multiplicity q : ℝ) / ‖q.1‖^2))
+    (q : Upper) (hq : q.1.1.re ≠ 0) (s : Finset Upper)
+    (hsep : ∀ r ∈ s, (divisorRate r)⁻¹ ≠ (divisorRate q)⁻¹ ∧
+      (divisorRate r)⁻¹ ≠ conj ((divisorRate q)⁻¹))
+    (hcover : ∀ r : Upper, ‖(divisorRate q)⁻¹‖/4 ≤ ‖(divisorRate r)⁻¹‖ →
+      (divisorRate r)⁻¹ ≠ (divisorRate q)⁻¹ →
+      (divisorRate r)⁻¹ ≠ conj ((divisorRate q)⁻¹) → r ∈ s)
+    (T : ℝ) (hT : (∑' r : Upper, divisorWeight r * ‖(divisorRate r)⁻¹‖^2) ≤ T) (n : ℕ) :
+    ∃ p : ℝ[X], p ≠ 0 ∧ p.natDegree ≤ 2*s.card+1+2*n ∧
+      (xiResidualEnergies p).1 - (xiResidualEnergies p).2 ≤
+        -divisorWeight q + (xiWindowConstant q s * (9/16:ℝ)^n)^2 * T := by
+  obtain ⟨p, hp, hd, hQ⟩ := bounded_degree_residual_of_nonreal_atom divisorWeight_ge_one
+    inverseRate_le_one (xi_spectral_sum hsum) q
+      (fun hi => hq ((inverseRate_im_eq_zero_iff q).mp hi)) s hsep hcover T hT n
+  refine ⟨p, hp, hd, ?_⟩
+  rw [energy_difference_spectrum hsum]
+  exact hQ
+
+/-- A fully specified degree limit with a guaranteed energy reversal of at
+least half the target multiplicity. No existential polynomial or tail constant
+appears in the degree limit. -/
+theorem off_line_zero_explicit_degree_witness
+    (hsum : Summable (fun q : Zero => (multiplicity q : ℝ) / ‖q.1‖^2))
+    (q : Upper) (hq : q.1.1.re ≠ 0) (s : Finset Upper)
+    (hsep : ∀ r ∈ s, (divisorRate r)⁻¹ ≠ (divisorRate q)⁻¹ ∧
+      (divisorRate r)⁻¹ ≠ conj ((divisorRate q)⁻¹))
+    (hcover : ∀ r : Upper, ‖(divisorRate q)⁻¹‖/4 ≤ ‖(divisorRate r)⁻¹‖ →
+      (divisorRate r)⁻¹ ≠ (divisorRate q)⁻¹ →
+      (divisorRate r)⁻¹ ≠ conj ((divisorRate q)⁻¹) → r ∈ s)
+    (T : ℝ) (hT : (∑' r : Upper, divisorWeight r * ‖(divisorRate r)⁻¹‖^2) ≤ T) :
+    let N := Nat.ceil (2 * (xiWindowConstant q s)^2 * T / divisorWeight q)
+    ∃ p : ℝ[X], p ≠ 0 ∧ p.natDegree ≤ 2*s.card+1+2*N ∧
+      (xiResidualEnergies p).1 - (xiResidualEnergies p).2 ≤ -divisorWeight q / 2 := by
+  let B := xiWindowConstant q s
+  let N := Nat.ceil (2*B^2*T / divisorWeight q)
+  change ∃ p : ℝ[X], p ≠ 0 ∧ p.natDegree ≤ 2*s.card+1+2*N ∧
+    (xiResidualEnergies p).1 - (xiResidualEnergies p).2 ≤ -divisorWeight q/2
+  have hm : 0 < divisorWeight q := zero_lt_one.trans_le (divisorWeight_ge_one q)
+  have hc : 2*B^2*T / divisorWeight q ≤ (N:ℝ) := Nat.le_ceil _
+  have hcc := (div_le_iff₀ hm).mp hc
+  have hmass : B^2*T ≤ divisorWeight q/2 * ((N:ℝ)+1) := by
+    nlinarith only [hcc, hm]
+  have htail : (B*(9/16:ℝ)^N)^2*T ≤ divisorWeight q/2 := by
+    calc
+      _ = ((9/16:ℝ)^N)^2*(B^2*T) := by ring
+      _ ≤ ((9/16:ℝ)^N)^2*(divisorWeight q/2*((N:ℝ)+1)) :=
+        mul_le_mul_of_nonneg_left hmass (sq_nonneg _)
+      _ = (divisorWeight q/2)*(((9/16:ℝ)^N)^2*((N:ℝ)+1)) := by ring
+      _ ≤ _ := by
+        simpa using mul_le_mul_of_nonneg_left (damping_sq_times_nat N)
+          (show 0 ≤ divisorWeight q/2 by positivity)
+  obtain ⟨p, hp, hd, hQ⟩ := off_line_zero_degree_reversal_bound hsum q hq s hsep hcover T hT N
+  change (xiResidualEnergies p).1 - (xiResidualEnergies p).2 ≤
+    -divisorWeight q + (B*(9/16:ℝ)^N)^2*T at hQ
+  exact ⟨p, hp, hd, by linarith⟩
+
 /-- A hypothetical off-line zero yields a nonzero polynomial favoring the opposite energy.
 All terms from the actual inverse zero spectrum and all theta scales enter the comparison. -/
 theorem off_line_zero_yields_reversed_energy_order
@@ -501,6 +743,8 @@ theorem RH_implies_strict_order_for_complex_coordinates [Infinite Upper]
   · exact add_lt_add_of_lt_of_le (H u hu) (hle v)
   · exact add_lt_add_of_le_of_lt (hle u) (H v hv)
 
+#print axioms Wells.ThetaResidualCriterion.off_line_zero_degree_reversal_bound
+#print axioms Wells.ThetaResidualCriterion.off_line_zero_explicit_degree_witness
 #print axioms Wells.ThetaResidualCriterion.off_line_zero_quantitative_reversal
 #print axioms Wells.ThetaResidualCriterion.off_line_zero_yields_reversed_energy_order
 #print axioms Wells.ThetaResidualCriterion.all_residual_weak_order_implies_RH
